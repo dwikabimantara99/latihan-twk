@@ -306,6 +306,30 @@
       .modal p { margin: 0 0 22px; color: var(--ink-soft); font-size: 16.5px; line-height: 1.65; }
       .modal .row { display: flex; gap: 10px; }
       .modal .row .btn { flex: 1; }
+
+      /* ---------- Akun & layar masuk ---------- */
+      .account-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 18px; margin-top: 20px; font-size: 15.5px; font-weight: 600; }
+      .account-bar .btn { min-height: 44px; padding: 8px 18px; font-size: 15px; }
+      .progres-tools { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+      .progres-tools .btn { min-height: 44px; padding: 8px 18px; font-size: 15px; }
+      .impor-error { color: var(--bad); background: var(--bad-soft); border-radius: 10px; padding: 12px 16px; font-size: 15.5px; font-weight: 600; margin: 12px 0 0; }
+      .login-card { max-width: 480px; margin: 48px auto 0; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); padding: 32px; }
+      @media (max-width: 640px) { .login-card { padding: 24px 20px; margin-top: 24px; } }
+      .login-card h1 { font-family: "Source Serif 4", Georgia, serif; font-size: 32px; margin: 0 0 8px; }
+      .login-card p.lead-login { color: var(--ink-soft); font-size: 16px; line-height: 1.65; margin: 0 0 22px; }
+      .login-card label { display: block; font-weight: 700; font-size: 15px; margin-bottom: 16px; }
+      .login-card input { display: block; width: 100%; margin-top: 6px; padding: 12px 14px; font: inherit; font-size: 16.5px; font-weight: 500; color: var(--ink); background: var(--bg); border: 1.5px solid var(--line); border-radius: 10px; min-height: 50px; }
+      .login-card .login-error { color: var(--bad); background: var(--bad-soft); border-radius: 10px; padding: 12px 16px; font-size: 15.5px; font-weight: 600; margin: 0 0 16px; }
+      .login-card .row { display: flex; gap: 10px; }
+      .login-card .row .btn { flex: 1; }
+
+      /* ---------- Sinkron server: status, catatan lokal, modal masuk ---------- */
+      .sync-status { font-size: 14px; font-weight: 700; color: var(--ink-soft); }
+      .local-note { margin: 14px 0 0; font-size: 14.5px; font-weight: 600; color: var(--ink-soft); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 16px; }
+      .modal .login-card { max-width: none; margin: 0; background: transparent; border: none; border-radius: 0; box-shadow: none; padding: 0; }
+      .modal .login-card h1 { font-family: "Source Serif 4", Georgia, serif; font-size: 26px; margin: 0 0 8px; }
+      .login-alt { margin: 16px 0 0; font-size: 15px; color: var(--ink-soft); text-align: center; }
+      .login-alt button { background: none; border: none; color: var(--accent); font-weight: 700; font-size: 15px; text-decoration: underline; padding: 6px; min-height: 44px; }
     </style>
   </head>
   <body>
@@ -313,6 +337,19 @@
 
       <!-- ================= LAYAR AWAL ================= -->
       <section class="screen active" id="screen-start">
+        <div class="account-bar" id="account-bar" hidden>
+          <span id="account-email"></span>
+          <span class="sync-status" id="sync-status" role="status"></span>
+          <button class="btn primary" type="button" id="btn-masuk" hidden>Masuk</button>
+          <button class="btn" type="button" id="btn-logout" hidden>Keluar</button>
+        </div>
+        <p class="local-note" id="local-note" hidden>Mode lokal — progres tersimpan di browser ini</p>
+        <div class="progres-tools">
+          <button class="btn" type="button" id="btn-ekspor">Ekspor progres</button>
+          <button class="btn" type="button" id="btn-impor">Impor progres</button>
+          <input type="file" id="impor-file" accept=".json,application/json" hidden />
+        </div>
+        <p class="impor-error" id="impor-error" hidden></p>
         <div class="start-hero">
           <h1>Latihan <span class="red">TWK</span></h1>
           <p class="lead">Tes Wawasan Kebangsaan buatan Muse sendiri — bukan soal dari situs mana pun. Kerjakan seperti ujian sungguhan: ada timer, jawaban bisa diganti sebelum dikumpulkan, dan setelah selesai setiap soal dibahas langkah demi langkah cara berpikirnya. Setiap paket boleh dikerjakan maksimal 3 kali, dan setiap percobaan tersimpan di rapor analitikmu.</p>
@@ -682,6 +719,30 @@
           </aside>
         </div>
       </section>
+    </div>
+
+    <!-- ================= MODAL MASUK ================= -->
+    <div class="modal-backdrop" id="modal-login">
+      <div class="modal">
+        <div class="login-card">
+          <h1 id="login-title">Masuk</h1>
+          <p class="lead-login">Masuk supaya progres latihanmu tersimpan di server dan bisa dibuka dari perangkat mana saja — kerjakan di HP, lanjutkan di laptop, progresnya tetap sama.</p>
+          <form id="login-form">
+            <label for="login-email">Email
+              <input type="email" id="login-email" name="email" autocomplete="email" required />
+            </label>
+            <label for="login-password">Kata sandi
+              <input type="password" id="login-password" name="password" autocomplete="current-password" required />
+            </label>
+            <p class="login-error" id="login-error" hidden></p>
+            <div class="row">
+              <button class="btn" type="button" id="btn-login-cancel">Batal</button>
+              <button class="btn primary" type="submit" id="btn-login">Masuk</button>
+            </div>
+          </form>
+          <p class="login-alt">Belum punya akun? <button type="button" id="btn-signup">Daftar akun baru</button></p>
+        </div>
+      </div>
     </div>
 
     <!-- ================= MODAL KONFIRMASI ================= -->
@@ -1760,6 +1821,7 @@
         punyaWaktu = true;
         catatPercobaan(hasilTerakhir);
         simpan();
+        sinkronSekarang();
         gambarHasil();
         tampil('screen-result');
       }
@@ -2408,6 +2470,7 @@
           punyaWaktu = true;
           catatPercobaan(hasilTerakhir);
           simpan();
+          sinkronSekarang();
         }
         if (selesai && hasilTerakhir) {
           if (typeof hasilTerakhir.ke !== 'number') hasilTerakhir.ke = percobaanKe;
@@ -2426,10 +2489,332 @@
         }
         return true;
       }
-      (function pulihkan() {
-        buatDaftarPaket();
+      /* ---------- Sinkronisasi server (Vercel) ---------- */
+      var KUNCI_SYNC = 'latihan-twk-sync-v1';
+      var modeSinkron = 'memeriksa'; // 'memeriksa' | 'lokal' | 'keluar' | 'masuk'
+      var emailUser = '';
+      var timerSinkron = null;
+      var putSedangBerjalan = false;
+      var putPerluUlang = false;
+      var statusSinkron = '';
+
+      function bacaMetaSync() {
+        try {
+          var d = JSON.parse(localStorage.getItem(KUNCI_SYNC) || 'null');
+          if (!d) return { email: '', updatedAt: null };
+          return { email: d.email || '', updatedAt: d.updatedAt || d.syncedAt || null };
+        } catch (e) { return { email: '', updatedAt: null }; }
+      }
+      function tulisMetaSync(email, updatedAt) {
+        try {
+          localStorage.setItem(KUNCI_SYNC, JSON.stringify({ email: email || '', updatedAt: updatedAt || null }));
+        } catch (e) {}
+      }
+      function bacaSyncedAt() { return bacaMetaSync().updatedAt; }
+      function tulisSyncedAt(v) { tulisMetaSync(emailUser || bacaMetaSync().email, v); }
+      function msWaktu(v) {
+        var t = Date.parse(v || '');
+        return isNaN(t) ? 0 : t;
+      }
+      function setStatusSinkron(teks) {
+        statusSinkron = teks;
+        var s = el('sync-status');
+        if (s) s.textContent = (modeSinkron === 'masuk') ? teks : '';
+      }
+      function bacaSimpananMentah() {
+        try {
+          var m = localStorage.getItem(KUNCI_SIMPAN);
+          return m ? JSON.parse(m) : null;
+        } catch (e) { return null; }
+      }
+      function lokalPunyaData() {
+        try {
+          if (localStorage.getItem(KUNCI_SIMPAN)) return true;
+          var mentah = localStorage.getItem(KUNCI_RIWAYAT);
+          if (!mentah) return false;
+          var d = JSON.parse(mentah);
+          if (!d) return false;
+          for (var k in d) { if (d[k] instanceof Array && d[k].length > 0) return true; }
+          return false;
+        } catch (e) { return false; }
+      }
+      function serverPunyaData(data) {
+        if (!data) return false;
+        var s = data.simpan;
+        if (s && typeof s === 'object' && Object.keys(s).length > 0) return true;
+        var r = data.riwayat;
+        if (r && typeof r === 'object') {
+          for (var k in r) { if (r[k] instanceof Array && r[k].length > 0) return true; }
+        }
+        return false;
+      }
+      function kirimProgres() {
+        if (modeSinkron !== 'masuk') return Promise.resolve();
+        if (putSedangBerjalan) { putPerluUlang = true; return Promise.resolve(); }
+        putSedangBerjalan = true;
+        var payload = { simpan: bacaSimpananMentah() || {}, riwayat: riwayat };
+        return fetch('/api/progress', {
+          method: 'PUT', credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        }).then(function (res) {
+          if (res.status === 401) {
+            putSedangBerjalan = false;
+            putPerluUlang = false;
+            modeSinkron = 'keluar';
+            setStatusSinkron('');
+            segarkanBarAkun();
+            return null;
+          }
+          if (!res.ok) { setStatusSinkron('Sinkron gagal — tersimpan di browser ini'); return null; }
+          return res.json().catch(function () { return null; });
+        }).then(function (data) {
+          if (data) {
+            var u = data.updatedAt || data.updated_at || null;
+            if (u) tulisMetaSync(emailUser, u);
+            setStatusSinkron('Tersinkron ✓');
+          }
+        }).catch(function () { setStatusSinkron('Sinkron gagal — tersimpan di browser ini'); })
+        .then(function () {
+          putSedangBerjalan = false;
+          if (putPerluUlang && modeSinkron === 'masuk') { putPerluUlang = false; kirimProgres(); }
+        });
+      }
+      function jadwalkanSinkron() {
+        if (modeSinkron !== 'masuk') return;
+        if (timerSinkron) clearTimeout(timerSinkron);
+        timerSinkron = setTimeout(function () { timerSinkron = null; kirimProgres(); }, 1500);
+      }
+      function sinkronSekarang() {
+        if (modeSinkron !== 'masuk') return;
+        if (timerSinkron) { clearTimeout(timerSinkron); timerSinkron = null; }
+        kirimProgres();
+      }
+      var simpanLokalAsli = simpan;
+      simpan = function () { simpanLokalAsli(); jadwalkanSinkron(); };
+      var simpanRiwayatLokalAsli = simpanRiwayat;
+      simpanRiwayat = function () { simpanRiwayatLokalAsli(); sinkronSekarang(); };
+      var hapusSimpananAsli = hapusSimpanan;
+      hapusSimpanan = function () { hapusSimpananAsli(); sinkronSekarang(); };
+
+      function adopsiServer(data, serverUpdatedAt) {
+        try {
+          var s = data.simpan;
+          if (s && typeof s === 'object' && !(s instanceof Array) && Object.keys(s).length > 0) {
+            localStorage.setItem(KUNCI_SIMPAN, JSON.stringify(s));
+          } else {
+            localStorage.removeItem(KUNCI_SIMPAN);
+          }
+          if (data.riwayat != null) localStorage.setItem(KUNCI_RIWAYAT, JSON.stringify(data.riwayat));
+        } catch (e) {}
+        riwayat = muatRiwayat();
+        tulisMetaSync(emailUser, serverUpdatedAt);
+      }
+      function muatProgresServer() {
+        return fetch('/api/progress', { credentials: 'same-origin' })
+          .then(function (res) {
+            if (res.status === 401) { modeSinkron = 'keluar'; segarkanBarAkun(); return null; }
+            return res.ok ? res.json() : null;
+          })
+          .then(function (data) {
+            if (!data) return null;
+            var serverUpdatedAt = data.updatedAt || data.updated_at || null;
+            var meta = bacaMetaSync();
+            var lokalPunya = lokalPunyaData();
+            if (serverUpdatedAt && (!meta.updatedAt || msWaktu(serverUpdatedAt) > msWaktu(meta.updatedAt))) {
+              adopsiServer(data, serverUpdatedAt);
+              setStatusSinkron('Tersinkron ✓');
+              return null;
+            }
+            if (!serverUpdatedAt) {
+              /* Server kosong (updatedAt null): unggah data lokal pertama kali bila ada. */
+              if (serverPunyaData(data) && !lokalPunya) { adopsiServer(data, null); return null; }
+              if (lokalPunya) return kirimProgres();
+              return null;
+            }
+            /* Server tidak lebih baru dari meta lokal. */
+            if (lokalPunya && meta.updatedAt && msWaktu(meta.updatedAt) > msWaktu(serverUpdatedAt)) return kirimProgres();
+            setStatusSinkron('Tersinkron ✓');
+            return null;
+          })
+          .catch(function () { return null; });
+      }
+
+      /* ---------- Bar akun, modal masuk, keluar ---------- */
+      function segarkanBarAkun() {
+        var bar = el('account-bar');
+        var note = el('local-note');
+        var btnMasuk = el('btn-masuk');
+        var btnKeluar = el('btn-logout');
+        var emailEl = el('account-email');
+        var statusEl = el('sync-status');
+        if (!bar) return;
+        if (modeSinkron === 'masuk') {
+          bar.hidden = false;
+          if (note) note.hidden = true;
+          emailEl.textContent = emailUser ? ('Masuk sebagai ' + emailUser) : 'Sudah masuk';
+          emailEl.hidden = false;
+          if (statusEl) { statusEl.hidden = false; statusEl.textContent = statusSinkron; }
+          if (btnMasuk) btnMasuk.hidden = true;
+          if (btnKeluar) btnKeluar.hidden = false;
+        } else if (modeSinkron === 'keluar') {
+          bar.hidden = false;
+          if (note) note.hidden = true;
+          emailEl.textContent = 'Belum masuk';
+          emailEl.hidden = false;
+          if (statusEl) { statusEl.hidden = true; statusEl.textContent = ''; }
+          if (btnMasuk) btnMasuk.hidden = false;
+          if (btnKeluar) btnKeluar.hidden = true;
+        } else if (modeSinkron === 'lokal') {
+          bar.hidden = true;
+          if (note) note.hidden = false;
+        } else {
+          bar.hidden = true;
+          if (note) note.hidden = true;
+        }
+      }
+      function tampilLogin() {
+        el('login-error').hidden = true;
+        el('modal-login').classList.add('show');
+      }
+      function tutupModalLogin() {
+        el('modal-login').classList.remove('show');
+      }
+      function kirimAuth(path) {
+        var email = el('login-email').value.trim();
+        var password = el('login-password').value;
+        var err = el('login-error');
+        err.hidden = true;
+        fetch(path, {
+          method: 'POST', credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: email, password: password })
+        }).then(function (res) {
+          return res.json().catch(function () { return null; }).then(function (d) { return { ok: res.ok, data: d }; });
+        }).then(function (x) {
+          if (x.ok) {
+            modeSinkron = 'masuk';
+            emailUser = (x.data && x.data.email) || email;
+            tulisMetaSync(emailUser, bacaMetaSync().updatedAt);
+            tutupModalLogin();
+            muatProgresServer().then(function () { mulaiAplikasi(); });
+          } else {
+            err.textContent = (x.data && x.data.error) || 'Gagal masuk. Periksa email dan kata sandimu, lalu coba lagi.';
+            err.hidden = false;
+          }
+        }).catch(function () {
+          err.textContent = 'Tidak bisa terhubung ke server. Periksa koneksimu, lalu coba lagi.';
+          err.hidden = false;
+        });
+      }
+      el('login-form').addEventListener('submit', function (e) { e.preventDefault(); kirimAuth('/api/auth/login'); });
+      el('btn-signup').addEventListener('click', function () { kirimAuth('/api/auth/signup'); });
+      el('btn-masuk').addEventListener('click', function () { tampilLogin(); });
+      el('btn-login-cancel').addEventListener('click', function () { tutupModalLogin(); });
+      el('modal-login').addEventListener('click', function (e) { if (e.target === el('modal-login')) tutupModalLogin(); });
+      el('btn-logout').addEventListener('click', function () {
+        var selesaiKeluar = function () {
+          modeSinkron = 'keluar';
+          if (timerSinkron) { clearTimeout(timerSinkron); timerSinkron = null; }
+          setStatusSinkron('');
+          segarkanBarAkun();
+          tampil('screen-start');
+        };
+        try {
+          fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }).then(selesaiKeluar, selesaiKeluar);
+        } catch (e) { selesaiKeluar(); }
+      });
+
+      /* ---------- Ekspor / impor progres ---------- */
+      var PAKET_ID = ['pemanasan', 'paket1', 'paket2', 'paket3', 'booster1', 'booster2'];
+      el('btn-ekspor').addEventListener('click', function () {
+        var data = { simpan: bacaSimpananMentah() || {}, riwayat: riwayat, dieksporPada: new Date().toISOString() };
+        try {
+          var mentahR = localStorage.getItem(KUNCI_RIWAYAT);
+          if (mentahR) data.riwayat = JSON.parse(mentahR);
+        } catch (e) {}
+        var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'latihan-twk-progres.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 1000);
+      });
+      el('btn-impor').addEventListener('click', function () { el('impor-file').click(); });
+      el('impor-file').addEventListener('change', function () {
+        var berkas = el('impor-file').files && el('impor-file').files[0];
+        el('impor-file').value = '';
+        if (!berkas) return;
+        var gagal = function () {
+          var err = el('impor-error');
+          err.textContent = 'File tidak valid — progresmu yang sekarang tidak berubah.';
+          err.hidden = false;
+        };
+        var proses = function (teks) {
+          var d;
+          try { d = JSON.parse(teks); } catch (e) { gagal(); return; }
+          if (!d || typeof d !== 'object' || (d instanceof Array)) { gagal(); return; }
+          var r = d.riwayat;
+          var s = d.simpan;
+          if (!r || typeof r !== 'object' || (r instanceof Array)) { gagal(); return; }
+          if (!s || typeof s !== 'object' || (s instanceof Array)) { gagal(); return; }
+          for (var i = 0; i < PAKET_ID.length; i++) {
+            if (r[PAKET_ID[i]] !== undefined && !(r[PAKET_ID[i]] instanceof Array)) { gagal(); return; }
+          }
+          if (Object.keys(s).length > 0 && !(s.jawaban instanceof Array)) { gagal(); return; }
+          try {
+            localStorage.setItem(KUNCI_RIWAYAT, JSON.stringify(r));
+            if (Object.keys(s).length > 0) localStorage.setItem(KUNCI_SIMPAN, JSON.stringify(s));
+            else localStorage.removeItem(KUNCI_SIMPAN);
+          } catch (e) { gagal(); return; }
+          riwayat = muatRiwayat();
+          el('impor-error').hidden = true;
+          pulihkanState();
+          segarkanBeranda();
+          tampil('screen-start');
+          sinkronSekarang();
+        };
+        if (berkas.text) {
+          berkas.text().then(proses, gagal);
+        } else {
+          var reader = new FileReader();
+          reader.onload = function () { proses(reader.result); };
+          reader.onerror = gagal;
+          reader.readAsText(berkas);
+        }
+      });
+
+      /* ---------- Boot ---------- */
+      var sudahBoot = false;
+      function mulaiAplikasi() {
+        if (!sudahBoot) { sudahBoot = true; buatDaftarPaket(); }
         pulihkanState();
         segarkanBeranda();
+        segarkanBarAkun();
+        tampil('screen-start');
+      }
+      (function boot() {
+        modeSinkron = 'memeriksa';
+        var janji;
+        try { janji = fetch('/api/auth/me', { credentials: 'same-origin' }); }
+        catch (e) { modeSinkron = 'lokal'; mulaiAplikasi(); return; }
+        Promise.resolve(janji).then(function (res) {
+          if (res.status === 200) {
+            return res.json().catch(function () { return null; }).then(function (d) {
+              modeSinkron = 'masuk';
+              emailUser = (d && d.email) || '';
+              tulisMetaSync(emailUser, bacaMetaSync().updatedAt);
+              return muatProgresServer();
+            }).then(function () { mulaiAplikasi(); });
+          }
+          if (res.status === 401) { modeSinkron = 'keluar'; mulaiAplikasi(); return null; }
+          modeSinkron = 'lokal'; /* 404/405/status lain: host statis tanpa API */
+          mulaiAplikasi();
+          return null;
+        }).catch(function () { modeSinkron = 'lokal'; mulaiAplikasi(); }); /* fetch gagal: mode lokal, tanpa UI login */
       })();
     </script>
   </body>
