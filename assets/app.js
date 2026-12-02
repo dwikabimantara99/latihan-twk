@@ -30,7 +30,12 @@ var BANK = {
         paket19: { nama: 'Paket 19', soal: SOAL_PAKET19 },
         paket20: { nama: 'Paket 20', soal: SOAL_PAKET20 },
         paket21: { nama: 'Paket 21', soal: SOAL_PAKET21 },
-        paket22: { nama: 'Paket 22', soal: SOAL_PAKET22 }
+        paket22: { nama: 'Paket 22', soal: SOAL_PAKET22 },
+        paket14: { nama: 'Paket 14', soal: SOAL_PAKET14 },
+        paket15: { nama: 'Paket 15', soal: SOAL_PAKET15 },
+        paket16: { nama: 'Paket 16', soal: SOAL_PAKET16 },
+        paket17: { nama: 'Paket 17', soal: SOAL_PAKET17 },
+        booster10: { nama: 'Booster 10', soal: SOAL_BOOSTER10 }
       };
 var PAKET_AKTIF = 'pemanasan';
 var SOAL = SOAL_PEMANASAN;
