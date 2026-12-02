@@ -5,7 +5,14 @@ var BANK = {
         paket2: { nama: 'Paket 2', soal: SOAL_PAKET2 },
         paket3: { nama: 'Paket 3', soal: SOAL_PAKET3 },
         booster1: { nama: 'Booster 1', soal: SOAL_BOOSTER1 },
-        booster2: { nama: 'Booster 2', soal: SOAL_BOOSTER2 }
+        booster2: { nama: 'Booster 2', soal: SOAL_BOOSTER2 },
+        booster3: { nama: 'Booster 3', soal: SOAL_BOOSTER3 },
+        paket4: { nama: 'Paket 4', soal: SOAL_PAKET4 },
+        paket5: { nama: 'Paket 5', soal: SOAL_PAKET5 },
+        paket6: { nama: 'Paket 6', soal: SOAL_PAKET6 },
+        paket7: { nama: 'Paket 7', soal: SOAL_PAKET7 },
+        booster4: { nama: 'Booster 4', soal: SOAL_BOOSTER4 },
+        booster5: { nama: 'Booster 5', soal: SOAL_BOOSTER5 }
       };
 var PAKET_AKTIF = 'pemanasan';
 var SOAL = SOAL_PEMANASAN;
@@ -36,7 +43,8 @@ var tickKe = 0;
 var punyaWaktu = false;
 var adaSimpanan = false;
 var modeReset = 'restart';
-var riwayat = { pemanasan: [], paket1: [], paket2: [], paket3: [], booster1: [], booster2: [] };
+var riwayat = {};
+Object.keys(BANK).forEach(function (id) { riwayat[id] = []; });
 var URUTAN_TOPIK = ['Nasionalisme', 'Integritas', 'Bela Negara', 'Pilar Negara', 'Konsensus: Pancasila', 'Konsensus: UUD 1945', 'Konsensus: NKRI', 'Konsensus: Bhinneka Tunggal Ika', 'Bahasa Indonesia'];
 function el(id) { return document.getElementById(id); }
 function tampil(id) {
@@ -85,18 +93,14 @@ function simpan() {
         } catch (e) { /* penyimpanan tidak tersedia: latihan tetap jalan tanpa menyimpan */ }
       }
 function muatRiwayat() {
-        var kosong = { pemanasan: [], paket1: [], paket2: [], paket3: [], booster1: [], booster2: [] };
+        var kosong = {};
+        Object.keys(BANK).forEach(function (id) { kosong[id] = []; });
         try {
           var mentah = localStorage.getItem(KUNCI_RIWAYAT);
           if (!mentah) return kosong;
           var d = JSON.parse(mentah);
           if (!d) return kosong;
-          if (!(d.pemanasan instanceof Array)) d.pemanasan = [];
-          if (!(d.paket1 instanceof Array)) d.paket1 = [];
-          if (!(d.paket2 instanceof Array)) d.paket2 = [];
-          if (!(d.paket3 instanceof Array)) d.paket3 = [];
-          if (!(d.booster1 instanceof Array)) d.booster1 = [];
-          if (!(d.booster2 instanceof Array)) d.booster2 = [];
+          Object.keys(BANK).forEach(function (id) { if (!(d[id] instanceof Array)) d[id] = []; });
           return d;
         } catch (e) { return kosong; }
       }
@@ -634,12 +638,7 @@ function segarkanBeranda() {
         simpanPaket = info ? info.paket : null;
         simpanSelesai = info ? info.selesai : false;
         simpanMentah = info ? info.mentah : null;
-        segarkanKartu('pemanasan');
-        segarkanKartu('paket1');
-        segarkanKartu('paket2');
-        segarkanKartu('paket3');
-        segarkanKartu('booster1');
-        segarkanKartu('booster2');
+        Object.keys(KARTU).forEach(function (id) { segarkanKartu(id); });
       }
 function segarkanKartu(id) {
         var K = KARTU[id];
@@ -764,49 +763,71 @@ function aksiResumeReset(id) {
         if (modeKartu[id] === 'lanjut') mintaMulaiBaru('restart', id);
         else mintaMulaiBaru('next', id, riwayat[id].length + 1);
       }
+function buatKartuDinamis(id, grid) {
+        var suffix = id.indexOf('booster') === 0 ? '-b' + id.slice(7) : '-p' + id.slice(5);
+        KARTU[id] = { line: 'attempt-line' + suffix, stats: 'pkg-stats' + suffix, panel: 'resume-panel' + suffix, title: 'resume-title' + suffix, text: 'resume-text' + suffix, main: 'btn-resume-main' + suffix, reset: 'btn-resume-reset' + suffix, start: 'btn-start' + suffix, wipe: 'btn-wipe' + suffix };
+        modeKartu[id] = '';
+        var card = document.createElement('div');
+        card.className = 'pkg-card';
+        card.style.marginBottom = '20px';
+        var boost = id.indexOf('booster') === 0;
+        card.innerHTML =
+          '<div class="pkg-top"><h3>' + BANK[id].nama + '</h3><span class="pkg-badge">Bisa dikerjakan</span></div>' +
+          '<p class="pkg-desc">30 soal HOTS anti-loop: kelima opsi sama-sama masuk akal, kunci ditentukan satu pembeda spesifik — bukan hafalan dan bukan tebakan eliminasi. Tiap soal dibahas dalam empat bagian — soal ini membahas apa, dari sisi kisi-kisi, proses memilih jawaban, dan contoh soal serupa.</p>' +
+          '<div class="info-grid">' +
+          '<div class="info-cell"><div class="num">30</div><div class="lbl">soal pilihan ganda</div></div>' +
+          '<div class="info-cell"><div class="num">30:00</div><div class="lbl">menit waktu pengerjaan</div></div>' +
+          '<div class="info-cell"><div class="num">150</div><div class="lbl">skor maksimal (benar × 5)</div></div>' +
+          '<div class="info-cell"><div class="num">65</div><div class="lbl">passing grade TWK</div></div></div>' +
+          '<div class="topic-list"><h2>Isi soal</h2><ul>' +
+          '<li><span>Nasionalisme</span><span>7 soal</span></li>' +
+          '<li><span>Integritas</span><span>5 soal</span></li>' +
+          '<li><span>Bela Negara</span><span>6 soal</span></li>' +
+          '<li><span>Empat Konsensus Kebangsaan</span><span>8 soal</span></li>' +
+          '<li><span>Bahasa Indonesia</span><span>4 soal</span></li></ul></div>' +
+          '<div class="attempt-line" id="attempt-line' + suffix + '"></div>' +
+          '<p class="pkg-stats" id="pkg-stats' + suffix + '"></p>' +
+          '<div class="resume-panel" id="resume-panel' + suffix + '" hidden>' +
+          '<h2 id="resume-title' + suffix + '">Latihan tersimpan</h2><p id="resume-text' + suffix + '"></p>' +
+          '<div class="resume-actions"><button class="btn primary" id="btn-resume-main' + suffix + '">Lanjutkan Latihan</button>' +
+          '<button class="btn ghost-danger" id="btn-resume-reset' + suffix + '">Mulai dari Awal</button></div></div>' +
+          '<button class="btn primary big" id="btn-start' + suffix + '">Mulai Latihan</button>' +
+          '<button class="link-btn" id="btn-wipe' + suffix + '" hidden>Hapus seluruh riwayat percobaan &amp; mulai dari nol</button>';
+        grid.appendChild(card);
+        ikatTombolPaket(id);
+      }
+function buatKartuTerkunci(nama, meta, grid, boost) {
+        var card = document.createElement('div');
+        card.className = 'pkg-mini' + (boost ? ' boost' : '');
+        card.setAttribute('aria-disabled', 'true');
+        var nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = nama;
+        var mt = document.createElement('div'); mt.className = 'meta'; mt.textContent = meta;
+        var soon = document.createElement('span'); soon.className = 'soon'; soon.textContent = 'Segera hadir · Terkunci';
+        card.appendChild(nm); card.appendChild(mt); card.appendChild(soon);
+        grid.appendChild(card);
+      }
 function buatDaftarPaket() {
         var g = el('grid-paket');
         for (var n = 4; n <= 30; n++) {
-          var card = document.createElement('div');
-          card.className = 'pkg-mini';
-          card.setAttribute('aria-disabled', 'true');
-          var nm = document.createElement('div');
-          nm.className = 'nm';
-          nm.textContent = 'Paket ' + n;
-          var meta = document.createElement('div');
-          meta.className = 'meta';
-          meta.textContent = '30 soal · campuran sedang–kompleks';
-          var soon = document.createElement('span');
-          soon.className = 'soon';
-          soon.textContent = 'Segera hadir · Terkunci';
-          card.appendChild(nm); card.appendChild(meta); card.appendChild(soon);
-          g.appendChild(card);
+          var pid = 'paket' + n;
+          if (BANK[pid]) buatKartuDinamis(pid, g);
+          else buatKartuTerkunci('Paket ' + n, '30 soal · campuran sedang–kompleks', g, false);
         }
         var b = el('grid-booster');
         for (var m = 3; m <= 10; m++) {
-          var bc = document.createElement('div');
-          bc.className = 'pkg-mini boost';
-          bc.setAttribute('aria-disabled', 'true');
-          var bnm = document.createElement('div');
-          bnm.className = 'nm';
-          bnm.textContent = 'Booster ' + m;
-          var bmeta = document.createElement('div');
-          bmeta.className = 'meta';
-          bmeta.textContent = '30 soal · kesulitan absolut';
-          var bsoon = document.createElement('span');
-          bsoon.className = 'soon';
-          bsoon.textContent = 'Segera hadir · Terkunci';
-          bc.appendChild(bnm); bc.appendChild(bmeta); bc.appendChild(bsoon);
-          b.appendChild(bc);
+          var bid = 'booster' + m;
+          if (BANK[bid]) buatKartuDinamis(bid, b);
+          else buatKartuTerkunci('Booster ' + m, '30 soal · kesulitan absolut', b, true);
         }
       }
-['pemanasan', 'paket1', 'paket2', 'paket3', 'booster1', 'booster2'].forEach(function (id) {
+function ikatTombolPaket(id) {
         var K = KARTU[id];
         el(K.start).addEventListener('click', function () { cobaMulai(id); });
         el(K.main).addEventListener('click', function () { aksiResumeMain(id); });
         el(K.reset).addEventListener('click', function () { aksiResumeReset(id); });
         el(K.wipe).addEventListener('click', function () { mintaMulaiBaru('wipe', id); });
-      });
+      }
+['pemanasan', 'paket1', 'paket2', 'paket3', 'booster1', 'booster2'].forEach(ikatTombolPaket);
 el('btn-prev').addEventListener('click', function () { if (kini > 0) { kini--; gambarSoal(); gambarGrid(); } });
 el('btn-next').addEventListener('click', function () { if (kini < TOTAL - 1) { kini++; gambarSoal(); gambarGrid(); } });
 el('btn-submit').addEventListener('click', mintaKumpulkan);
@@ -1184,7 +1205,7 @@ el('btn-logout').addEventListener('click', function () {
           fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }).then(selesaiKeluar, selesaiKeluar);
         } catch (e) { selesaiKeluar(); }
       });
-var PAKET_ID = ['pemanasan', 'paket1', 'paket2', 'paket3', 'booster1', 'booster2'];
+var PAKET_ID = Object.keys(BANK);
 el('btn-ekspor').addEventListener('click', function () {
         var data = { simpan: bacaSimpananMentah() || {}, riwayat: riwayat, dieksporPada: new Date().toISOString() };
         try {
