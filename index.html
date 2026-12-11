@@ -14,9 +14,9 @@
 :root{
   --fs:1;
   --bg:#EDF3F5; --card:#FFFFFF; --line:#E3EBEF; --line-strong:#C9D8E2;
-  --ink:#1B2430; --ink-soft:#48586B; --muted:#7C8A99;
+  --ink:#1B2430; --ink-soft:#48586B; --muted:#5B6E80;
   --blue:#2F6DB3; --blue-dark:#2563A8; --navy:#1D5A9E; --navy-deep:#17497F;
-  --steel:#5E8AB5; --track:#DCE7EF; --soft:#F2F4F6; --soft-blue:#EAF2FA;
+  --steel:#5E8AB5; --track:#C4D8E8; --soft:#F2F4F6; --soft-blue:#EAF2FA;
   --amber:#F59E0B; --amber-ink:#9A6206; --peach:#FDEBD3;
   --good:#16A34A; --good-soft:#E7F6EC; --bad:#DC2626; --bad-soft:#FDECEC;
   --warn:#F59E0B; --warn-soft:#FEF3DC; --pink:#EC3E7E; --yellow:#FDE047;
@@ -133,7 +133,7 @@ body.mode-fokus .navcard{display:none}
 .status-chip.no{background:var(--bad-soft);color:var(--bad)}
 .status-chip.run{background:var(--warn-soft);color:var(--amber-ink)}
 .status-chip.empty{background:var(--soft);color:var(--muted)}
-.progress-track{background:var(--track);border-radius:999px;height:.55rem;overflow:hidden}
+.progress-track{background:var(--track);border:1px solid var(--line-strong);border-radius:999px;height:.55rem;overflow:hidden}
 .progress-fill{background:var(--blue);height:100%;width:0;border-radius:999px;transition:width .3s}
 
 /* ===== Beranda ===== */
@@ -187,8 +187,8 @@ body.mode-fokus .navcard{display:none}
 .pkg-statusline{font-size:.88rem;color:var(--muted);margin-top:.25rem}
 .pkg-meta{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.6rem;align-items:center}
 .attempt-line{display:inline-flex;gap:.35rem;align-items:center;font-size:.8rem;color:var(--muted);font-weight:500;margin-left:.3rem}
-.dot{width:.55rem;height:.55rem;border-radius:50%;background:var(--track);display:inline-block}
-.dot.used{background:var(--blue)}
+.dot{width:.62rem;height:.62rem;border-radius:50%;background:var(--track);border:1.5px solid var(--line-strong);display:inline-block}
+.dot.used{background:var(--blue);border-color:var(--blue)}
 .resume-panel{margin-top:.85rem;background:var(--soft);border-radius:.8rem;padding:.9rem 1rem}
 .resume-panel h2{font-size:.98rem;font-weight:700}
 .resume-panel p{font-size:.88rem;color:var(--ink-soft);margin-top:.25rem}
@@ -418,7 +418,8 @@ button.opt:hover{border-color:var(--steel);background:var(--soft-blue)}
 }
 @media (max-width:640px){
   .shell{padding:.8rem}
-  .hero-stats{grid-template-columns:1fr 1fr 1fr;gap:.6rem}
+  .hero-stats{grid-template-columns:1fr 1fr;gap:.6rem}
+  .hero-stat:last-child{grid-column:1/-1}
   .hero-stat{padding:.7rem}
   .hero-stat .n{font-size:1.25rem}
   .pkg-row{flex-wrap:wrap}
@@ -1879,7 +1880,7 @@ el(K.start).hidden = true;
 } else {
 modeKartu[id] = '';
 statusFilter = 'belum';
-stats.textContent = 'Belum dikerjakan';
+stats.textContent = 'Belum ada skor — kerjakan untuk skor pertamamu';
 panel.hidden = true;
 var bs = el(K.start);
 bs.hidden = false;
@@ -1968,7 +1969,7 @@ card.innerHTML =
 '<div class="pkg-tile' + (boost ? ' boost' : '') + '" id="tile' + suffix + '">' + nomor + '<span class="badge-baru" hidden>Baru!</span></div>' +
 '<div class="pkg-main">' +
 '<div class="pkg-top"><h3>' + BANK[id].nama + '</h3><span class="status-chip" id="status' + suffix + '">Belum dikerjakan</span></div>' +
-'<div class="pkg-statusline" id="pkg-stats' + suffix + '">Belum dikerjakan</div>' +
+'<div class="pkg-statusline" id="pkg-stats' + suffix + '">Belum ada skor — kerjakan untuk skor pertamamu</div>' +
 '<div class="pkg-meta">' +
 '<span class="chip">' + IKON_META.soal + '30 Soal</span>' +
 '<span class="chip">' + IKON_META.waktu + '30 Menit</span>' +
